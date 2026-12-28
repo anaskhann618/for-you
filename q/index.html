@@ -54,8 +54,10 @@ container-type:size;position:relative;overflow:hidden;background:var(--g2);color
 .stk{filter:drop-shadow(calc(var(--u)*.7) 0 0 #fff) drop-shadow(calc(var(--u)*-.7) 0 0 #fff) drop-shadow(0 calc(var(--u)*.7) 0 #fff) drop-shadow(0 calc(var(--u)*-.7) 0 #fff)}
 .pl svg{display:block;overflow:visible}
 
-.docked{--u:min(1cqw,(100cqh - 92px)*.0056)}.docked .sc{bottom:92px;height:calc(100% - 92px)}
-.dock{position:absolute;z-index:7;left:6px;right:6px;bottom:6px;height:80px}.dock iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
+.docked{--dk:92px;--u:min(1cqw,(100cqh - var(--dk))*.0056)}.docked .sc{bottom:var(--dk);height:calc(100% - var(--dk))}
+.docked.tube{--dk:214px}
+.dock{position:absolute;z-index:7;left:6px;right:6px;bottom:6px;height:calc(var(--dk) - 12px)}.dock iframe{display:block;width:100%;height:100%;border:0;border-radius:12px}
+.tube .dock{background:#0005;border-radius:12px;left:50%;right:auto;width:min(100% - 12px,359px);transform:translateX(-50%)}
 a.btn{display:grid;place-items:center;text-decoration:none}
 
 /* cover */
@@ -134,8 +136,10 @@ a.btn{display:grid;place-items:center;text-decoration:none}
 .sgn{font:400 calc(var(--u)*7)/1.2 'Nanum Pen Script',Caveat,cursive;text-align:center}
 .sgn svg{width:calc(var(--u)*20);margin:calc(var(--u)*2) auto 0}
 
-.hint{position:absolute;z-index:8;right:10px;bottom:94px;margin:0;background:#fff;color:#2b0716;border-radius:14px;padding:9px 14px;font:600 14px/1.3 Figtree,sans-serif;box-shadow:0 4px 16px #0005;animation:in .4s both}.hint::after{content:'';position:absolute;right:22px;top:100%;border:8px solid transparent;border-top-color:#fff}
-.docked .pap{max-height:calc(100cqh - 92px - var(--u)*32)}
+.press{position:absolute;z-index:8;right:10px;bottom:calc(var(--dk) + 4px);margin:0;background:#fff;color:#2b0716;border-radius:14px;padding:9px 14px;font:600 14px/1.3 Figtree,sans-serif;box-shadow:0 4px 16px #0005;animation:in .4s both}.press::after{content:'';position:absolute;right:22px;top:100%;border:8px solid transparent;border-top-color:#fff}
+.tube .press{right:auto;left:50%;transform:translateX(-50%);animation:none;white-space:nowrap}.tube .press::after{right:calc(50% - 8px)}
+@media (max-height:480px) and (orientation:landscape){.pl.tube{--dk:12px}.tube .sc{right:auto;width:calc(100% - 300px)}.tube .dock{left:auto;right:6px;width:280px;height:202px;transform:none}.tube .press{left:auto;right:60px;bottom:214px;transform:none}}
+.docked .pap{max-height:calc(100cqh - var(--dk) - var(--u)*32)}
 
 /* photos */
 .mis{position:relative;width:calc(var(--u)*66);height:calc(var(--u)*104);background:#f6ecd8;color:var(--ink);box-shadow:0 calc(var(--u)*3) calc(var(--u)*8) #0006;padding-top:calc(var(--u)*5)}
@@ -183,7 +187,7 @@ a.btn{display:grid;place-items:center;text-decoration:none}
 .wax{inset:-6%;width:112%;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .stp{left:18%;width:64%;bottom:28%;opacity:0;transform:translateY(calc(var(--h,0)*var(--u)*8 - var(--u)*14));transition:opacity .25s}
 .seal.held .stp{opacity:1}.seal.ok .wax{transform:none}.seal.ok{border-color:transparent}.seal.ok .rg,.seal.ok>span{opacity:0}
-.end .trt{--u:min(.62cqw,.347cqh)}
+.end .trt{--u:min(.62cqw,.347cqh)}.docked .end .trt{--u:min(.62cqw,(100cqh - var(--dk))*.0034)}
 .end{gap:calc(var(--u)*3)}
 .end .stkw{width:calc(var(--u)*30);margin-bottom:calc(var(--u)*-5);z-index:1;animation:sway 1.5s ease-in-out infinite;transform-origin:50% 90%}
 .own{position:absolute;z-index:10;left:12px;top:12px;display:flex;gap:8px;align-items:center;color:var(--tx);font:500 14px/1.3 Figtree,sans-serif}
@@ -261,6 +265,7 @@ a.btn{display:grid;place-items:center;text-decoration:none}
 }
 @media(min-width:700px){.x{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.song .at{max-width:180px}
 /* ---------- proposal ---------- */
 :root{--c:#b3224f;--ch:#93173d;--cl:#fdeef2;--cb:#dba3b4;--cg:#d9486f66;--cf:#b3224f33;--tx:#33101e;--ts:#74485a;--dk:#3a0c1f}
 .pl{--g1:#a3234f;--g2:#2d0718;--b1:#e0406f;--b2:#ff8f7a;--hl:#c02f60;--rib:#c8385f;--day1:#fff1ef;--day2:#f8cdcf;--ink:#7d1d3f}
@@ -491,23 +496,35 @@ for (const l in KIND.txt) Object.assign(TXT[l], KIND.txt[l]);
 const fresh = lang => ({ v: 1, lang, tone: KIND.tones[0][0], to: 'Zara', from: 'Ali', off: [], photos: [], song: null, spot: null, ...structuredClone(START[lang]) });
 /* Spotify: only its own player or its own link, never the audio itself */
 const spotOf = s => { const m = /(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?|spotify:)(track|album|playlist)[/:]([A-Za-z0-9]{12,40})/.exec(s || ''); return m && { t: m[1], id: m[2] }; };
+/* YouTube: the full song without a login, in its own visible player */
+const tubeOf = s => { const m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})(?![\w-])/.exec(s || ''); if (!m) return null; const k = /[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?/.exec(s) || []; return { t: 'yt', id: m[1], at: Math.min(36000, (+k[1] || 0) * 3600 + (+k[2] || 0) * 60 + (+k[3] || 0)) }; };
 const FRAMED = !!window.claude?.use; /* pages on claude.ai may not show other sites' players */
 let spotReady; const spotApi = () => spotReady ||= new Promise((ok, no) => { window.onSpotifyIframeApiReady = ok; const s = document.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.onerror = no; document.head.append(s); setTimeout(no, 7000); });
-function Player(root, g, { preview = false, onscene } = {}) {
+let tubeReady; const tubeApi = () => tubeReady ||= new Promise((ok, no) => { window.onYouTubeIframeAPIReady = () => ok(window.YT); const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = no; document.head.append(s); setTimeout(no, 9000); });
+function Player(root, g, { preview = false, onscene, onbad } = {}) {
   const key = s => s ? [s.name, s.start, s.src.length].join() : '';
   let timers = [], cur = '', music = Music(g.song), had = key(g.song), still = false, muted = false, away = false;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   root.classList.add('pl'); root.dataset.tone = g.tone;
   root.innerHTML = `<div class="bg"></div><div class="stage"></div><canvas aria-hidden="true"></canvas><button type="button" class="snd">${speaker}</button>`;
   const stage = root.querySelector('.stage'), fx = Confetti(root.querySelector('canvas'), root), snd = root.querySelector('.snd');
-  /* Spotify's own player, asked to play as soon as the browser lets it */
+  /* the player of Spotify or YouTube, asked to play as soon as the browser lets it */
   let ctl = null, live = false;
   const dock = () => {
-    root.querySelector('.dock')?.remove(); ctl = null; live = false; const on = !!g.spot && !FRAMED; root.classList.toggle('docked', on); if (!on) return;
-    const { t, id } = g.spot, box = document.createElement('div'); box.className = 'dock'; box.innerHTML = '<div></div>'; root.append(box);
-    spotApi().then(api => { if (box.isConnected) api.createController(box.firstChild, { uri: `spotify:${t}:${id}`, width: '100%', height: 80 }, c => {
+    root.querySelector('.dock')?.remove(); ctl = null; live = false; const on = !!g.spot && !FRAMED; root.classList.toggle('docked', on); root.classList.toggle('tube', on && g.spot.t === 'yt'); if (!on) return;
+    const { t, id, at: from = 0 } = g.spot, box = document.createElement('div'), here = () => box.isConnected, playing = () => { live = true; root.querySelector('.press')?.remove(); }; box.className = 'dock'; box.innerHTML = '<div></div>'; root.append(box);
+    if (t === 'yt') {
+      const frame = () => { box.innerHTML = `<iframe title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${id}?playsinline=1&rel=0&start=${from}"></iframe>`; };
+      return void tubeApi().then(YT => {
+        if (!here()) return; const v = new YT.Player(box.firstChild, { videoId: id, width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0, start: from, autoplay: preview ? 0 : 1, origin: location.origin }, events: {
+          onReady: () => { if (!here()) return; ctl = { play: () => v.playVideo() }; if (!preview) v.playVideo(); },
+          onStateChange: e => { if (e.data === 1) playing(); if (e.data === 0 && !preview) { v.seekTo(from); v.playVideo(); } }, /* 0: the song is over, once more */
+          onError: () => { if (here()) onbad?.(); } } });
+      }, frame);
+    }
+    spotApi().then(api => { if (here()) api.createController(box.firstChild, { uri: `spotify:${t}:${id}`, width: '100%', height: 80 }, c => {
         ctl = c; let end = 0; c.addListener('playback_update', e => {
-          const { isPaused, position: at, duration: len } = e.data; clearTimeout(end); if (isPaused || !at) return; live = true; root.querySelector('.hint')?.remove();
+          const { isPaused, position: at, duration: len } = e.data; clearTimeout(end); if (isPaused || !at) return; playing();
           if (!preview && len && at > len - 1500) end = setTimeout(() => { if (ctl === c) c.play(); }, 2500); /* the song is over: once more */
         });
         c.addListener('ready', () => { if (!preview) c.play(); }); }); },
@@ -515,7 +532,7 @@ function Player(root, g, { preview = false, onscene } = {}) {
   };
   const sound = () => { music.start(); if (ctl && !live) ctl.play(); };
   /* some phones only let a song start from Spotify's own play button: point to it */
-  let asked = false; const hint = () => { if (asked || !g.spot || FRAMED) return; asked = true; setTimeout(() => { if (live || !root.querySelector('.dock')) return; const p = document.createElement('p'); p.className = 'hint'; p.innerHTML = X(T('sp4')); root.append(p); }, 3500); };
+  let asked = false; const hint = () => { if (asked || !g.spot || FRAMED) return; asked = true; setTimeout(() => { if (live || !root.querySelector('.dock')) return; const p = document.createElement('p'); p.className = 'press'; p.innerHTML = X(T('sp4')); root.append(p); }, 3500); };
   const wake = e => { hint(); if (!e.target.closest('.snd')) sound(); if (music.on || live) TOUCH.forEach(n => root.removeEventListener(n, wake, true)); }, TOUCH = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
   const T = (k, x = {}) => { const f = s => s.replace(/\{(\w+)\}/g, (_, q) => x[q] ?? g[q] ?? ''); const v = TXT[g.lang][k]; return Array.isArray(v) ? v.map(f) : f(v); };
   const H = k => { const [a, b] = T(k); return `${X(a)}<span class="hl">${X(b)}</span>`; };
@@ -714,7 +731,7 @@ const SITE = !FRAMED && /^https?:$/.test(location.protocol);
 const sample = (lang, to, from) => { const nm = v => Array.isArray(v) ? v.map(nm) : v.replaceAll('Zara', '\u0001').replaceAll('Ali', '\u0002').replaceAll('\u0001', () => to).replaceAll('\u0002', () => from), o = {}; for (const k in START[lang]) o[k] = nm(START[lang][k]); return o; };
 const pack = g => {
   const o = { l: g.lang, to: g.to, from: g.from }, b = sample(g.lang, g.to, g.from);
-  if (g.tone !== KIND.tones[0][0]) o.tone = g.tone; if (g.off.length) o.off = g.off; if (g.spot) o.s = g.spot.t + ':' + g.spot.id;
+  if (g.tone !== KIND.tones[0][0]) o.tone = g.tone; if (g.off.length) o.off = g.off; if (g.spot) o.s = g.spot.t + ':' + g.spot.id + (g.spot.at ? ':' + g.spot.at : '');
   for (const k in b) if (JSON.stringify(b[k]) !== JSON.stringify(g[k])) o[k] = g[k];
   let s = ''; for (const c of new TextEncoder().encode(JSON.stringify(o))) s += String.fromCharCode(c);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -724,7 +741,7 @@ const unpack = s => {
   try {
     const o = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
     const str = (v, n, d) => typeof v === 'string' ? v.slice(0, n) : d, lang = Object.hasOwn(START, o.l) ? o.l : 'en', to = str(o.to, 60, ''), from = str(o.from, 60, ''), b = sample(lang, to, from), g = { ...fresh(lang), to, from };
-    if (KIND.tones.some(t => t[0] === o.tone)) g.tone = o.tone; if (Array.isArray(o.off)) g.off = SCENES.map(x => x[0]).filter(x => o.off.includes(x)); g.spot = spotOf('spotify:' + str(o.s, 80, '')) || null;
+    if (KIND.tones.some(t => t[0] === o.tone)) g.tone = o.tone; if (Array.isArray(o.off)) g.off = SCENES.map(x => x[0]).filter(x => o.off.includes(x)); const ref = str(o.s, 80, ''), yt = /^yt:([\w-]{11})(?::(\d{1,5}))?$/.exec(ref); g.spot = yt ? { t: 'yt', id: yt[1], at: +yt[2] || 0 } : spotOf('spotify:' + ref) || null;
     for (const k in b) g[k] = Array.isArray(b[k]) ? b[k].map((d, i) => str(o[k]?.[i], 300, d)) : str(o[k], 6000, b[k]);
     return g;
   } catch { return null; }
@@ -785,7 +802,7 @@ async function Maker(gift) {
     : x.s === 'photos' ? `<section data-s="photos"><div class="hd"><h2>Photos</h2>${SW('photos', 'Show')}</div><div class="phs" id="phs"></div><div class="row2"><button type="button" class="b w" id="addph">Add photos</button><small id="phn"></small></div><input type="file" id="phfile" accept="image/*" multiple hidden></section>`
       : `<section data-s="${x.s}"><div class="hd"><h2>${x.h}</h2>${x.on ? SW(x.s, 'Show') : ''}</div>${x.p ? `<small>${x.p}</small>` : ''}${x.two ? '<div class="two">' : ''}${(x.f || []).map(f => F(f[0], f[1], `maxlength="${f[2]}"`)).join('')}${x.two ? '</div>' : ''}</section>`).join('');
   app.className = ''; app.innerHTML = `<div class="mk"><form autocomplete="off">
-  <div class="top"><div><h1>${KIND.h1}</h1><p>${SITE ? 'Write it, paste your Spotify song, then copy one link and send it.' : 'Write it, add your song and photos, then send one link.'} The preview shows exactly what they will see.</p></div></div>
+  <div class="top"><div><h1>${KIND.h1}</h1><p>${SITE ? 'Write it, paste your song’s YouTube link, then copy one link and send it.' : 'Write it, add your song and photos, then send one link.'} The preview shows exactly what they will see.</p></div></div>
   <section data-s="cover"><div class="two">${F('to', 'Their name')}${F('from', 'Your name')}</div>
     <div class="two"><label class="f" for="f-lang">Words on the buttons<select id="f-lang"><option value="en">English</option><option value="ur">Roman Urdu</option></select></label></div>
     <small>Sample words are filled in to start you off. You can type in Urdu script anywhere.</small></section>
@@ -799,7 +816,7 @@ async function Maker(gift) {
     <button type="button" class="b w x" id="close">Back to editing</button></aside>
   <div class="bar"><button type="button" class="b w" id="show">Preview</button><button type="button" class="b" data-save>Save</button></div></div>`;
   const q = s => app.querySelector(s), qa = s => [...app.querySelectorAll(s)], side = q('.side');
-  const P = Player(q('.ph>div'), g, { preview: true, onscene: s => { q('#jump').value = s; } });
+  const P = Player(q('.ph>div'), g, { preview: true, onscene: s => { q('#jump').value = s; }, onbad: () => toast('<p><b>YouTube does not allow this video on other sites.</b> Pick another upload of the same song and paste its link.</p>', true) });
   const get = k => { const [a, b] = k.split('.'); return b === undefined ? g[a] : g[a][b]; }, put = (k, v) => { const [a, b] = k.split('.'); if (b === undefined) g[a] = v; else g[a][b] = v; };
   const bytes = () => (g.song?.src.length || 0) + g.photos.reduce((n, p) => n + p.src.length, 0) + 9e4;
   let ts = 0, td = 0;
@@ -840,14 +857,17 @@ async function Maker(gift) {
     const s = g.song, el = q('#song'), N = 90;
     const spf = `<div class="spf"><label class="f" for="splink">Or paste a Spotify link<input type="text" id="splink" inputmode="url" autocomplete="off" placeholder="https://open.spotify.com/track/…"></label><button type="button" class="b" id="spgo">Add</button></div>`;
     const how = hosted ? 'Their “Open it” button opens this song in Spotify, and the page carries on when they come back.' : 'Spotify’s own player sits at the bottom of the page and tries to start by itself. If the browser stops it, it starts on the first touch.';
-    el.innerHTML = g.spot ? `<h2>Your song</h2><div class="nm">Spotify ${g.spot.t} added</div><small>${how}${SITE ? ' Without a Spotify login they hear a short part of it, on repeat.' : ' For the full song with no Spotify login, remove this and add a file.'}</small><div class="row2"><a class="b" target="_blank" rel="noopener" href="https://open.spotify.com/${g.spot.t}/${g.spot.id}">Check it on Spotify</a><button type="button" class="b q" id="unsp">Remove</button></div>` : busy ? `<h2>Your song</h2><small role="status" id="busy">${esc(busy)}</small>` : !s
-      ? SITE ? `<h2>Your song</h2><small>In Spotify press Share, then Copy link, and paste it here. The song plays inside the page your link opens.</small>${spf.replace('Or paste a Spotify link', 'Spotify link')}<div class="row2"><button type="button" class="b q" id="pick">Use a song file</button><small>Files only work with Download.</small></div>` : `<h2>Your song</h2><small>It starts as soon as the page opens. Some phones wait for the first touch. MP3, M4A, WAV, a WhatsApp voice note or an MP4 video all work.</small><div class="row2"><button type="button" class="b" id="pick">Add a song</button><small>Until then the page is silent.</small></div>${spf}`
+    if (g.spot?.t === 'yt') {
+      el.innerHTML = `<h2>Your song</h2><div class="nm">YouTube song added</div><small>The full song plays inside the page and starts again when it ends. No login is needed.</small><label class="f at" for="ytat">Start the song at<input type="text" id="ytat" inputmode="numeric" autocomplete="off" value="${mmss(g.spot.at || 0)}"></label><div class="row2"><a class="b" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${g.spot.id}">Check it on YouTube</a><button type="button" class="b q" id="unsp">Remove</button></div>`;
+      q('#ytat').onchange = e => { const m = /^\s*(?:(\d{1,3})[:.])?(\d{1,4})\s*$/.exec(e.target.value); if (m) g.spot.at = Math.min(36000, (+m[1] || 0) * 60 + +m[2]); e.target.value = mmss(g.spot.at || 0); P.set(g, 'cover'); keep(); };
+    } else el.innerHTML = g.spot ? `<h2>Your song</h2><div class="nm">Spotify ${g.spot.t} added</div><small>${how}${SITE ? ' Without a Spotify login they hear a short part of it, on repeat.' : ' For the full song with no Spotify login, remove this and add a file.'}</small><div class="row2"><a class="b" target="_blank" rel="noopener" href="https://open.spotify.com/${g.spot.t}/${g.spot.id}">Check it on Spotify</a><button type="button" class="b q" id="unsp">Remove</button></div>` : busy ? `<h2>Your song</h2><small role="status" id="busy">${esc(busy)}</small>` : !s
+      ? SITE ? `<h2>Your song</h2><small>Find the song on YouTube, press Share, then Copy link, and paste it here. YouTube plays the full song inside your page with no login. A Spotify link works too, but people without a Spotify login hear only a short part.</small>${spf.replace('Or paste a Spotify link', 'YouTube or Spotify link').replace('https://open.spotify.com/track/…', 'https://youtu.be/…')}<div class="row2"><button type="button" class="b q" id="pick">Use a song file</button><small>Files only work with Download.</small></div>` : `<h2>Your song</h2><small>It starts as soon as the page opens. Some phones wait for the first touch. MP3, M4A, WAV, a WhatsApp voice note or an MP4 video all work.</small><div class="row2"><button type="button" class="b" id="pick">Add a song</button><small>Until then the page is silent.</small></div>${spf}`
       : `<h2>Your song</h2><div class="nm">${esc(s.name)}</div>${s.dur ? `<div class="wv"><svg viewBox="0 0 ${N * 4} 84" preserveAspectRatio="none" aria-hidden="true">${(s.peaks || Array(N).fill(.4)).map((p, i) => { const h = 6 + p * 74; return `<rect x="${i * 4}" y="${(84 - h) / 2}" width="2.600" height="${h}" rx="1"/>`; }).join('')}</svg><input type="range" id="start" min="0" max="${Math.max(1, Math.floor(s.dur) - 5)}" step="1" value="${s.start}" aria-label="Where the song starts"></div>` : ''}
         <div class="row2"><button type="button" class="b" id="test">Play from here</button><small id="at"></small></div><div class="row2"><button type="button" class="b q" id="pick">Change song</button><button type="button" class="b q" id="rm">Remove</button></div>`;
     const r = q('#start'), paint = () => { if (!r) return; const k = r.value / s.dur * N; qa('.wv rect').forEach((b, i) => b.classList.toggle('k', i >= k)); q('#at').textContent = `Starts at ${mmss(+r.value)} of ${mmss(s.dur)}. Slide the yellow line to your favourite part.`; };
     if (r) { r.style.width = (+r.max / s.dur * 100) + '%'; r.oninput = () => { s.start = +r.value; paint(); if (test) test.currentTime = s.start; }; r.onchange = () => { P.set(g); keep(); }; paint(); }
     if (q('#unsp')) q('#unsp').onclick = () => { g.spot = null; song(); P.set(g, 'cover'); keep(); };
-    if (q('#spgo')) { const add = () => { const v = q('#splink').value.trim(), m = spotOf(v); if (!m) return toast(`<p>${/spotify\.link|spotify\.app/.test(v) ? 'That is a short link. Open it in your browser, then copy the long link that starts with open.spotify.com.' : 'That does not look like a Spotify song link. In Spotify use Share, then Copy link.'}</p>`); stopTest(); g.spot = m; g.song = null; song(); P.set(g, 'cover'); keep(); }; q('#spgo').onclick = add; q('#splink').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }; }
+    if (q('#spgo')) { const add = () => { const v = q('#splink').value.trim(), m = SITE && tubeOf(v) || spotOf(v); if (!m) return toast(`<p>${/spotify\.link|spotify\.app/.test(v) ? 'That is a short link. Open it in your browser, then copy the long link that starts with open.spotify.com.' : SITE ? 'That does not look like a YouTube or Spotify song link. Use Share, then Copy link.' : 'That does not look like a Spotify song link. In Spotify use Share, then Copy link.'}</p>`); stopTest(); g.spot = m; g.song = null; song(); P.set(g, 'cover'); keep(); }; q('#spgo').onclick = add; q('#splink').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }; }
     if (q('#pick')) q('#pick').onclick = () => q('#songfile').click();
     if (q('#rm')) q('#rm').onclick = () => { stopTest(); g.song = null; song(); P.set(g); keep(); };
     if (q('#test')) q('#test').onclick = e => { if (test) { stopTest(); e.target.textContent = 'Play from here'; return; } P.music.pause(); testUrl = toBlobUrl(s.src); test = new Audio(testUrl); test.addEventListener('loadedmetadata', () => { if (test) test.currentTime = s.start; }, { once: true }); test.onended = () => { stopTest(); song(); }; test.play().catch(() => toast('<p>This browser would not play that file. Try an MP3.</p>')); e.target.textContent = 'Stop'; };
@@ -874,7 +894,7 @@ async function Maker(gift) {
 
   /* save: into this page's own link when it can, else as a file */
   const link = async () => {
-    if (g.song || g.photos.length) return toast('<p><b>A link can carry your words and a Spotify song, but not photos or a song file.</b> Remove those to copy a link, or use Download.</p>', true);
+    if (g.song || g.photos.length) return toast('<p><b>A link can carry your words and a YouTube or Spotify song, but not photos or a song file.</b> Remove those to copy a link, or use Download.</p>', true);
     const u = linkOf(g); let ok = true; try { await navigator.clipboard.writeText(u); } catch { ok = false; }
     toast(`<p><b>${ok ? 'Link copied.' : 'Copy this link.'}</b> Send it to ${X(g.to || 'them')}. After any change, copy it again.</p><input readonly aria-label="Your link" value="${esc(u)}"><p class="go"><a target="_blank" rel="noopener" href="${esc(u)}">Open it</a><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(u)}">Send on WhatsApp</a></p>`, true);
     const i = toastEl.querySelector('input'); i.onfocus = () => i.select(); if (!ok) { i.focus(); i.select(); try { if (document.execCommand('copy')) toastEl.querySelector('b').textContent = 'Link copied.'; } catch { } }
