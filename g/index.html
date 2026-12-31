@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>For you</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#1a1238">
+<meta property="og:title" content="For you"><meta property="og:description" content="Somebody grew you a garden."><meta property="og:image" content="https://anaskhann618.github.io/for-you/g/garden.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<style>html,body{height:100%;margin:0}body{display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;box-sizing:border-box;background:linear-gradient(#1a1346,#5a3570 45%,#d98a93 68%,#1b1330 72%);color:#fff3ea;font:italic 400 22px/1.4 Georgia,serif;text-align:center}i{display:block;width:180px;height:3px;border-radius:3px;background:rgba(255,243,234,.25);overflow:hidden}i::after{content:"";display:block;height:100%;width:100%;background:#fff3ea;transform-origin:0 0;transform:scaleX(var(--p,0));transition:transform .25s}</style></head>
+<body><p id="m" role="status" style="margin:0;max-width:20em">Your garden is growing</p><i id="b"></i>
+<script>(async () => {
+  const m = document.getElementById('m'), b = document.getElementById('b'), stop = t => { m.textContent = t; b.remove(); }, k = location.hash.slice(1);
+  if (!/^[\w-]{22}$/.test(k)) return stop('This link is not complete. Open it again from the message you were sent.');
+  try {
+    const q = await fetch('g.bin?d5f182853c'); if (!q.ok) throw 0; const a = new Uint8Array(884440); let n = 0;
+    if (q.body && q.body.getReader) { const d = q.body.getReader(); for (;;) { const { done, value } = await d.read(); if (done) break; a.set(value, n); n += value.length; b.style.setProperty('--p', n / a.length); } } else { const u = new Uint8Array(await q.arrayBuffer()); a.set(u); n = u.length; }
+    if (n !== a.length) throw 0; const raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); let t;
+    try { t = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: a.slice(0, 12) }, await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), a.slice(12)); } catch (e) { return stop('This link is not complete. Open it again from the message you were sent.'); }
+    const h = new TextDecoder().decode(t); document.open(); document.write(h); document.close();
+  } catch (e) { stop('The garden could not be loaded. Check the internet and open the link again.'); }
+})()</script></body></html>
